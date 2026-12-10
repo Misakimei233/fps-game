@@ -75,7 +75,7 @@ export const WEAPONS = {
       recoverStand: 0.3, recoverStandFinal: 0.3, recoverCrouch: 0.3, recoverCrouchFinal: 0.3, transition: [2, 5] },
     pattern: [[0, 0]], recoilReset: 0.55, punchHold: 0.15, viewTrack: 0,
     // hammer grip lower-right, blade up-left with the tip near screen centre-right (rot must match KNIFE_ROT in tools/build_weapons.py)
-    view: { pos: [0.20, -0.14, -0.35], rot: [1.112, 0.582, 0.999], scale: 1.0 },
+    view: { pos: [0.22, -0.09, -0.32], rot: [1.02, 0.55, 0.92], scale: 1.08 },
     speed: 4.76, tag: [0.3, 0.3], killIcon: 'knife',
   },
 };

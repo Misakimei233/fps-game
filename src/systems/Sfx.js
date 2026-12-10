@@ -246,6 +246,5 @@ export class Sfx {
 
   update(dt) {
     this.hurtCd -= dt; this.whizCd -= dt; this.a.updateListener(this.game.camera);
-    if (this.a.ambient && (this.farT -= dt) <= 0) { this.farT = 12 + Math.random() * 23; this._farEvent(); }
   }
 }

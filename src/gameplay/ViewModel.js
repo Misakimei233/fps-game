@@ -147,6 +147,9 @@ export class ViewModel {
       const nodes = {};
       g.scene.traverse((o) => {
         nodes[o.name] = o;
+        if (/^(Hand|Arm)[LR]$/i.test(o.name)) {
+          o.visible = false;
+        }
         if (o.isMesh) {
           o.frustumCulled = false; o.castShadow = false; o.receiveShadow = false;
           this._dress(o.material, tex);

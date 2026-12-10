@@ -196,18 +196,8 @@ export class Audio {
    * distant-town drone - each with its own slow gain LFO, so the bed never audibly repeats. Random far-off one-shots come from Sfx.
    */
   startAmbient() {
-    if (this.ambient) return;
-    if (!this.ctx) { this._ambientPending = true; return; }   // starts as soon as the first gesture creates the context
-    const c = this.ctx, layers = [];
-    for (const [id, vol, lfoHz, depth] of [['amb_wind', 1.0, 0.07, 0.22], ['amb_wind2', 0.28, 0.043, 0.4], ['amb_city', 0.12, 0.021, 0.3]]) {
-      const h = this.play(id, { loop: true, bus: 'amb', vol: 0.0 });
-      if (!h) continue;
-      h.gain.gain.setTargetAtTime(vol, c.currentTime, 1.5 + layers.length);
-      const lfo = c.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = lfoHz;
-      const lg = c.createGain(); lg.gain.value = vol * depth; lfo.connect(lg); lg.connect(h.gain.gain); lfo.start();
-      h.lfo = lfo; layers.push(h);
-    }
-    if (layers.length) this.ambient = layers[0], this.ambientLayers = layers;
+    // Disabled continuous wind/city noise loops to keep combat audio clean without background hiss.
+    return;
   }
 
   setMuted(m) { this.muted = m; if (this.ctx) this.master.gain.setTargetAtTime(m ? 0 : 0.9, this.ctx.currentTime, 0.05); }

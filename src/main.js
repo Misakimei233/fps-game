@@ -25,50 +25,50 @@ game.init((p) => {
 });
 
 function lockPointer() {
-  const plain = () => {
-    const q = canvas.requestPointerLock();
-    if (q && typeof q.catch === 'function') {
-      q.catch((e) => {
+  try {
+    const p = canvas.requestPointerLock();
+    if (p && typeof p.catch === 'function') {
+      p.catch((e) => {
         console.warn('pointer lock refused:', e?.message || e);
         overlay.classList.remove('hidden');
       });
     }
-  };
-  try {
-    const p = canvas.requestPointerLock({ unadjustedMovement: true });
-    if (p && typeof p.catch === 'function') p.catch(plain);
-  } catch {
-    plain();
+  } catch (e) {
+    console.warn('pointer lock error:', e);
+    overlay.classList.remove('hidden');
   }
 }
 
 const NO_LOCK = navigator.webdriver === true || new URLSearchParams(location.search).get('nolock') === '1';
 
 function enterGame() {
+  // Call pointer lock synchronously inside the click gesture so Chromium/Edge never drops user activation.
   overlay.classList.add('hidden');
   if (NO_LOCK) {
     game.input.forceLocked = true;
     return;
   }
-  if (document.fullscreenElement) {
-    lockPointer();
-    return;
-  }
-  let fs;
-  try {
-    fs = document.documentElement.requestFullscreen?.({ navigationUI: 'hide' });
-  } catch {
-    fs = null;
-  }
-  if (fs && typeof fs.then === 'function') fs.then(lockPointer, lockPointer);
-  else lockPointer();
+  lockPointer();
 }
 
 startBtn.addEventListener('click', enterGame);
 
+// Clicking anywhere on the canvas while unlocked immediately re-locks cursor to crosshair.
+canvas.addEventListener('click', () => {
+  if (NO_LOCK) return;
+  if (document.pointerLockElement !== canvas) {
+    overlay.classList.add('hidden');
+    lockPointer();
+  }
+});
+
 document.addEventListener('pointerlockchange', () => {
   if (game.input?.forceLocked) return;
-  if (document.pointerLockElement !== canvas) overlay.classList.remove('hidden');
+  if (document.pointerLockElement === canvas) {
+    overlay.classList.add('hidden');
+  } else {
+    overlay.classList.remove('hidden');
+  }
 });
 
 document.addEventListener('pointerlockerror', () => {

@@ -38,7 +38,7 @@ export class Input {
     document.addEventListener('fullscreenchange', () => this._syncKeyboardLock());
     document.addEventListener('pointerlockchange', () => this._syncKeyboardLock());
     addEventListener('blur', () => { this.keys.clear(); this.mouseDown.clear(); });
-    dom.addEventListener('mousemove', (e) => {
+    document.addEventListener('mousemove', (e) => {
       if (!this.enabled || !this.locked) return;
       this.mouseDX += e.movementX; this.mouseDY += e.movementY;
     });
