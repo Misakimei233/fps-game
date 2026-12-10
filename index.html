@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dust II · A 点竞技对战 — Web 3D FPS</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/src/ui/hud.css" />
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="hud"></div>
+  <div id="scope" class="hidden">
+    <div class="lens"></div>
+    <svg class="ret" viewBox="0 0 1000 1000" aria-hidden="true">
+      <g stroke="#000" stroke-width="1.5">
+        <path vector-effect="non-scaling-stroke" d="M450 493v14M400 494v12M350 493v14M300 494v12M250 493v14M200 494v12M150 493v14M550 493v14M600 494v12M650 493v14M700 494v12M750 493v14M800 494v12M850 493v14"/>
+        <path vector-effect="non-scaling-stroke" d="M493 450h14M494 400h12M493 350h14M494 300h12M493 250h14M494 200h12M493 150h14M493 550h14M494 600h12M493 650h14M494 700h12M493 750h14M494 800h12M493 850h14"/>
+      </g>
+      <circle cx="500" cy="500" r="2.2" fill="#000"/>
+    </svg>
+  </div>
+  <div id="overlay">
+    <button id="start">
+      <span class="map">Dust II <span>A 点爆破</span> · 竞技对战 · 攻防互换</span>
+      <span class="cta">点击进入战局</span>
+      <span class="hint">WASD 移动 · Shift 下蹲 · Ctrl 静步 · Space 跳跃 · 1/2/3 切枪(AK/AWP/刀) · 右键开镜 · R 换弹 · E 下包/拆包</span>
+    </button>
+    <p id="loading">正在加载地图资源…</p>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

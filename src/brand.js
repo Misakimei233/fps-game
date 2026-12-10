@@ -1,0 +1,16 @@
+export const BRAND = {
+  wavedash: false,
+  title: 'Dust II · A 点竞技对战 — Web 3D FPS',
+  playerName: 'Misaki mei',
+  mapLine: 'Dust II <span>A 点爆破</span> · 竞技对战 · 攻防互换',
+  ct: 'CT 反恐精英',
+  t: 'T 阵营',
+  ctWin: 'COUNTER-TERRORISTS WIN',
+  tWin: 'TERRORISTS WIN',
+  ctEliminated: 'CT 阵营全员阵亡',
+  tEliminated: 'T 阵营全员阵亡',
+  planted: 'C4 已安放 — 准备守包 / 拆包',
+  defused: 'C4 已被成功拆除',
+  botNames: ['Cliffe', 'Ryan', 'Chet', 'Wolf', 'Vitaliy'],
+  announcerDir: 'voice',
+};
