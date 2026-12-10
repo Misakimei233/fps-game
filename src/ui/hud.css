@@ -6,6 +6,7 @@
 * { box-sizing: border-box; border-radius: 0; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-family: "Barlow Semi Condensed", Bahnschrift, "Segoe UI", Roboto, Arial, sans-serif; }
 #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+body.in-game, body.in-game #game { cursor: none !important; }
 #hud { position: fixed; inset: 0; pointer-events: none; }
 
 /* ======================= AWP scope =======================

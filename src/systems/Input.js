@@ -37,10 +37,24 @@ export class Input {
     // the fallback for a lock acquired while already fullscreen. Escape is deliberately NOT locked, so one Esc still exits.
     document.addEventListener('fullscreenchange', () => this._syncKeyboardLock());
     document.addEventListener('pointerlockchange', () => this._syncKeyboardLock());
-    addEventListener('blur', () => { this.keys.clear(); this.mouseDown.clear(); });
+    this._lastClientX = null;
+    this._lastClientY = null;
+    addEventListener('blur', () => { this.keys.clear(); this.mouseDown.clear(); this._lastClientX = null; this._lastClientY = null; });
     document.addEventListener('mousemove', (e) => {
-      if (!this.enabled || !this.locked) return;
-      this.mouseDX += e.movementX; this.mouseDY += e.movementY;
+      if (!this.enabled || !this.locked) { this._lastClientX = null; this._lastClientY = null; return; }
+      if (document.pointerLockElement === this.dom) {
+        this.mouseDX += e.movementX; this.mouseDY += e.movementY;
+      } else {
+        // Fallback for environments where native Pointer Lock is blocked
+        let dx = e.movementX, dy = e.movementY;
+        if (dx === 0 && dy === 0 && this._lastClientX !== null) {
+          dx = e.clientX - this._lastClientX;
+          dy = e.clientY - this._lastClientY;
+        }
+        this._lastClientX = e.clientX;
+        this._lastClientY = e.clientY;
+        this.mouseDX += dx; this.mouseDY += dy;
+      }
     });
     dom.addEventListener('mousedown', (e) => { if (!this.enabled) return; this.mouseDown.add(e.button); this.mousePressed.add(e.button); e.preventDefault(); });
     addEventListener('mouseup', (e) => this.mouseDown.delete(e.button));

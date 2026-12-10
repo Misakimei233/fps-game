@@ -17,68 +17,101 @@ if (BRAND.title) {
 game.init((p) => {
   loading.textContent = `正在加载 Dust II A 点地图… ${Math.round(p * 100)}%`;
 }).then(() => {
-  loading.textContent = '地图与武器已就绪 · 点击上方按钮进入战局';
+  loading.textContent = '地图与武器已就绪 · 点击进入战局（锁定鼠标控制视角）';
   startBtn.disabled = false;
 }).catch((e) => {
   loading.textContent = '加载失败: ' + e.message;
   console.error(e);
 });
 
+// Only skip native Pointer Lock when explicitly requested via ?nolock=1 (for automated tests).
+const FORCE_NO_LOCK = new URLSearchParams(location.search).get('nolock') === '1';
+let pointerLockRejected = false;
+
+function activateFallbackLook() {
+  pointerLockRejected = true;
+  game.input.forceLocked = true;
+  document.body.classList.add('in-game');
+  overlay.classList.add('hidden');
+}
+
 function lockPointer() {
+  if (FORCE_NO_LOCK) {
+    activateFallbackLook();
+    return;
+  }
+  const req = canvas.requestPointerLock || canvas.webkitRequestPointerLock || canvas.mozRequestPointerLock;
+  if (!req) {
+    activateFallbackLook();
+    return;
+  }
   try {
-    const p = canvas.requestPointerLock();
+    const p = req.call(canvas);
     if (p && typeof p.catch === 'function') {
       p.catch((e) => {
-        console.warn('pointer lock refused:', e?.message || e);
-        overlay.classList.remove('hidden');
+        console.warn('pointer lock refused, falling back:', e?.message || e);
+        // Embedded webviews / restricted iframes reject Pointer Lock with WrongDocumentError/SecurityError.
+        if (e?.name === 'WrongDocumentError' || e?.name === 'SecurityError' || e?.name === 'NotSupportedError') {
+          activateFallbackLook();
+        } else {
+          document.body.classList.remove('in-game');
+          overlay.classList.remove('hidden');
+        }
       });
     }
   } catch (e) {
-    console.warn('pointer lock error:', e);
-    overlay.classList.remove('hidden');
+    console.warn('pointer lock threw, falling back:', e);
+    activateFallbackLook();
   }
 }
 
-const NO_LOCK = navigator.webdriver === true || new URLSearchParams(location.search).get('nolock') === '1';
-
 function enterGame() {
-  // Call pointer lock synchronously inside the click gesture so Chromium/Edge never drops user activation.
-  overlay.classList.add('hidden');
-  if (NO_LOCK) {
-    game.input.forceLocked = true;
-    return;
-  }
+  if (startBtn.disabled) return;
+  // Request Pointer Lock FIRST synchronously inside the user click gesture before hiding overlay.
   lockPointer();
+  document.body.classList.add('in-game');
+  overlay.classList.add('hidden');
 }
 
 startBtn.addEventListener('click', enterGame);
 
-// Clicking anywhere on the canvas while unlocked immediately re-locks cursor to crosshair.
-canvas.addEventListener('click', () => {
-  if (NO_LOCK) return;
-  if (document.pointerLockElement !== canvas) {
-    overlay.classList.add('hidden');
+// Clicking anywhere on the canvas while unlocked immediately re-locks cursor into the game.
+canvas.addEventListener('mousedown', (e) => {
+  if (game.round?.canRestart) game.round.restart();
+  if (!FORCE_NO_LOCK && !pointerLockRejected && document.pointerLockElement !== canvas) {
     lockPointer();
+    document.body.classList.add('in-game');
+    overlay.classList.add('hidden');
   }
+  // Prevent text selection / drag outside
+  e.preventDefault();
 });
 
 document.addEventListener('pointerlockchange', () => {
   if (game.input?.forceLocked) return;
   if (document.pointerLockElement === canvas) {
+    document.body.classList.add('in-game');
     overlay.classList.add('hidden');
   } else {
+    document.body.classList.remove('in-game');
     overlay.classList.remove('hidden');
   }
 });
 
 document.addEventListener('pointerlockerror', () => {
-  setTimeout(() => {
-    if (document.pointerLockElement !== canvas) overlay.classList.remove('hidden');
-  }, 300);
+  if (document.pointerLockElement !== canvas && !game.input?.forceLocked) {
+    // Fallback so the player is never trapped unable to aim
+    activateFallbackLook();
+  }
 });
 
-canvas.addEventListener('mousedown', () => {
-  if (game.round?.canRestart) game.round.restart();
+// Esc exits fallback look back to overlay too
+addEventListener('keydown', (e) => {
+  if (e.code === 'Escape' && game.input?.forceLocked && !FORCE_NO_LOCK) {
+    game.input.forceLocked = false;
+    document.body.classList.remove('in-game');
+    overlay.classList.remove('hidden');
+  }
 });
 
 window.__view = (x, y, z, yaw = 0, pitch = 0) => {
